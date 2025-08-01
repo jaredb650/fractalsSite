@@ -1,0 +1,62 @@
+/* ===================================
+   FRACTALS - Responsive Styles
+   =================================== */
+
+/* Tablet */
+@media (max-width: 768px) {
+    .section-title::before,
+    .section-title::after {
+        display: none;
+    }
+    
+    .event-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .artist-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .logo {
+        font-size: clamp(2.1rem, 8.4vw, 4.2rem);
+    }
+    
+    .section-title {
+        font-size: 3rem;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .event-banner {
+        font-size: 0.8rem;
+    }
+    
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .logo {
+        font-size: clamp(1.4rem, 7vw, 2.8rem);
+    }
+    
+    .tagline {
+        font-size: 1rem;
+    }
+    
+    .event-date {
+        font-size: 2rem;
+    }
+    
+    .event-name {
+        font-size: 1.3rem;
+    }
+    
+    .contact a {
+        font-size: 1.5rem;
+    }
+}

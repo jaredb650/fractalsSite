@@ -1,0 +1,578 @@
+/* ===================================
+   FRACTALS - Main Stylesheet
+   =================================== */
+
+/* Design Tokens */
+:root {
+    /* Spacing Scale (8px base) */
+    --space-xs: 8px;
+    --space-sm: 16px;
+    --space-md: 24px;
+    --space-lg: 32px;
+    --space-xl: 48px;
+    --space-2xl: 64px;
+    --space-3xl: 96px;
+    --space-4xl: 128px;
+    
+    /* Colors */
+    --color-primary: #dc2626;
+    --color-bg: #000;
+    --color-text: #fff;
+    --color-text-muted: #999;
+    
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-base: 300ms ease;
+    --transition-slow: 500ms ease;
+}
+
+/* Custom Fonts */
+@font-face {
+    font-family: 'Defused';
+    src: url('../fonts/defused.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap; /* Improve loading performance */
+}
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Focus States for Accessibility */
+*:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: #000;
+    color: #fff;
+    overflow-x: hidden;
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><line x1="8" y1="2" x2="8" y2="6" stroke="%23dc2626" stroke-width="1.5"/><line x1="8" y1="10" x2="8" y2="14" stroke="%23dc2626" stroke-width="1.5"/><line x1="2" y1="8" x2="6" y2="8" stroke="%23dc2626" stroke-width="1.5"/><line x1="10" y1="8" x2="14" y2="8" stroke="%23dc2626" stroke-width="1.5"/></svg>') 8 8, crosshair;
+}
+
+/* Loading Screen */
+.loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1s ease;
+}
+
+.loader-text {
+    font-family: 'Defused', cursive;
+    font-size: 3rem;
+    letter-spacing: 0.3em;
+    animation: pulse 1.5s infinite;
+    color: #dc2626;
+}
+
+
+/* Noise Overlay */
+.noise {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.05;
+    z-index: 1;
+    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" seed="5"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>');
+}
+
+/* Hero Section */
+.hero {
+    height: 50vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(circle at center, rgba(220, 38, 38, 0.1) 0%, #000 100%);
+    overflow: hidden;
+}
+
+/* Main Content Wrapper */
+.main-content {
+    position: relative;
+    background: #000;
+    z-index: 10;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="%23ff0000" opacity="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23pattern)"/></svg>');
+    animation: rotate 60s linear infinite;
+    opacity: 0.1;
+}
+
+.logo-container {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    overflow: visible;
+    padding: 50px;
+}
+
+.logo-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    height: 400px;
+    pointer-events: none;
+}
+
+.logo-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+        radial-gradient(circle at center, 
+            transparent 45%, 
+            #dc2626 46%, 
+            #dc2626 48%, 
+            transparent 49%,
+            transparent 52%,
+            #dc2626 53%,
+            #dc2626 54%,
+            transparent 55%
+        );
+    filter: url(#distortion);
+    animation: brutalRotate 20s linear infinite;
+}
+
+.logo-frame::after {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    background: 
+        conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            #dc2626 2deg,
+            transparent 5deg,
+            transparent 10deg,
+            #dc2626 12deg,
+            transparent 15deg,
+            transparent 20deg,
+            #dc2626 22deg,
+            transparent 25deg,
+            transparent 30deg,
+            #dc2626 32deg,
+            transparent 35deg
+        );
+    filter: url(#distortion);
+    opacity: 0.7;
+    animation: brutalRotate 15s linear infinite reverse;
+}
+
+.logo {
+    font-family: 'Defused', cursive;
+    font-size: clamp(2.8rem, 10.5vw, 8.4rem);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: relative;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(220, 38, 38, 0.8);
+    animation: logoGlitch 10s infinite;
+    transform: scaleY(1.2);
+}
+
+
+.tagline {
+    margin-top: 2rem;
+    font-family: 'Staatliches', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.3em;
+    color: #dc2626;
+    text-transform: uppercase;
+}
+
+/* Event Banner */
+.event-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: var(--color-primary);
+    padding: var(--space-sm) 0;
+    z-index: 100;
+    overflow: hidden;
+    transition: transform var(--transition-base);
+}
+
+.event-banner:hover {
+    transform: translateY(2px);
+}
+
+.event-text {
+    display: flex;
+    animation: scrollText 20s linear infinite;
+    white-space: nowrap;
+}
+
+.event-text span {
+    font-family: 'Anton SC', sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    padding: 0 50px;
+    text-transform: uppercase;
+    color: #000;
+}
+
+/* Sections */
+.events {
+    padding: var(--space-xl) 5% var(--space-4xl);
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.artists {
+    padding: var(--space-4xl) 5%;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    text-align: center;
+    margin-bottom: 80px;
+    position: relative;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.section-title::before,
+.section-title::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 100px;
+    height: 2px;
+    background: #dc2626;
+}
+
+.section-title::before {
+    left: -120px;
+}
+
+.section-title::after {
+    right: -120px;
+}
+
+/* Event Cards */
+.event-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 40px;
+}
+
+.event-card {
+    background: #0a0a0a;
+    border: 2px solid #1a1a1a;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.event-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, transparent 0%, rgba(220, 38, 38, 0.1) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.event-card:hover {
+    border-color: #dc2626;
+    transform: translateY(-5px);
+}
+
+.event-card:hover::before {
+    opacity: 1;
+}
+
+.event-date {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem;
+    font-weight: 400;
+    color: #dc2626;
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+}
+
+.event-name {
+    font-family: 'Anton SC', sans-serif;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.event-details {
+    font-family: 'Space Grotesk', sans-serif;
+    color: #b3b3b3; /* Improved contrast from #999 */
+    line-height: 1.6;
+}
+
+/* Gallery */
+.gallery {
+    padding: 150px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+}
+
+.gallery-item {
+    aspect-ratio: 1;
+    background: #0a0a0a;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.gallery-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(220, 38, 38, 0.8);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    mix-blend-mode: multiply;
+}
+
+.gallery-item:hover::before {
+    opacity: 1;
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.2);
+    transition: all 0.3s ease;
+}
+
+.gallery-item:hover img {
+    filter: grayscale(0%) contrast(1.5);
+    transform: scale(1.1);
+}
+
+/* Gallery Loading States */
+.gallery-item.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border: 2px solid var(--color-primary);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    z-index: 2;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.image-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a0a;
+    color: var(--color-primary);
+    font-family: 'Defused', cursive;
+    font-size: 1.5rem;
+    opacity: 0.3;
+}
+
+/* Artists */
+.artist-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-top: 60px;
+}
+
+.artist {
+    text-align: center;
+    padding: 30px;
+    border: 1px solid #333;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.artist::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #dc2626, transparent, #dc2626);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: -1;
+}
+
+.artist:hover {
+    border-color: transparent;
+}
+
+.artist:hover::before {
+    opacity: 1;
+    animation: borderRotate 3s linear infinite;
+}
+
+.artist-name {
+    font-family: 'Staatliches', sans-serif;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+}
+
+.artist-style {
+    font-family: 'Space Grotesk', sans-serif;
+    color: #dc2626;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+}
+
+/* Contact */
+.contact {
+    padding: 150px 5%;
+    text-align: center;
+    background: linear-gradient(180deg, #000 0%, #0a0a0a 100%);
+}
+
+.contact-info {
+    margin-top: 40px;
+}
+
+.contact a {
+    font-family: 'Bebas Neue', cursive;
+    color: #dc2626;
+    font-size: 2rem;
+    font-weight: 400;
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    position: relative;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.contact a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #dc2626;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s ease;
+}
+
+.contact a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* Social Links */
+.social-links {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.social-link {
+    font-family: 'Staatliches', sans-serif;
+    width: 50px;
+    height: 50px;
+    border: 2px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #fff;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.social-link:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+    transform: translateY(-3px);
+}
+
+/* Smoke Effect */
+.smoke {
+    position: fixed;
+    bottom: -10%;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(to top, rgba(220, 38, 38, 0.2) 0%, transparent 100%);
+    opacity: 0.3;
+    animation: smoke 10s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
